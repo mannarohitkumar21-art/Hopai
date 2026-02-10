@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI App Builder</title>
+
+  <!-- ====== STYLES ====== -->
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --secondary: #6366f1;
+      --bg: #f9fafb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button {
+      border: none;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: var(--secondary);
+    }
+
+    button.ghost {
+      background: transparent;
+      color: var(--primary);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      border-radius: var(--radius);
+      border: 1px solid #e5e7eb;
+      font-size: 14px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .hidden { display: none; }
+
+    .screen {
+      padding: 16px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 16px;
+      border-radius: var(--radius);
+      box-shadow: 0 5px 20px rgba(0,0,0,.05);
+      margin-bottom: 16px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      width: 80px;
+      height: 80px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      margin: 40px auto;
+    }
+
+    .center { text-align: center; }
+
+    .list-item {
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+    }
+
+    .editor {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .file-list {
+      width: 220px;
+      background: #f3f4f6;
+      padding: 10px;
+      border-radius: var(--radius);
+    }
+
+    .file {
+      padding: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .file.active {
+      background: #e0e7ff;
+      border-radius: 8px;
+    }
+
+    .editor-area {
+      flex: 1;
+    }
+
+    .menu {
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 8px 0;
+    }
+
+    .toggle input {
+      width: auto;
+    }
+
+    @media(max-width: 768px) {
+      .editor {
+        flex-direction: column;
+      }
+      .file-list {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ================= SPLASH / HOME ================= -->
+<div id="home" class="screen">
+  <div class="header">
+    <h2>AI App Builder</h2>
+    <button class="ghost" onclick="showScreen('settings')">⚙️</button>
+  </div>
+
+  <div class="logo"></div>
+
+  <div class="center">
+    <button onclick="showScreen('createProject')">Create Project</button>
+  </div>
+
+  <div class="card">
+    <h4>Your Projects</h4>
+    <div id="projectList" class="muted">No Project Found</div>
+  </div>
+</div>
+
+<!-- ================= SETTINGS ================= -->
+<div id="settings" class="screen hidden">
+  <div class="header">
+    <h3>Settings</h3>
+    <button class="ghost" onclick="showScreen('home')">← Back</button>
+  </div>
+
+  <div class="card">
+    <label>OpenRouter API Key</label>
+    <input id="apiKey" type="password" />
+
+    <label>AI Model</label>
+    <select id="model">
+      <option>gpt-4o</option>
+      <option>claude-3</option>
+      <option>mixtral</option>
+    </select>
+
+    <label>Advanced Settings</label>
+    <textarea placeholder="Temperature, max tokens, etc"></textarea>
+
+    <button onclick="saveSettings()">Save Settings</button>
+  </div>
+</div>
+
+<!-- ================= CREATE PROJECT ================= -->
+<div id="createProject" class="screen hidden">
+  <div class="header">
+    <h3>Create Project</h3>
+    <button class="ghost" onclick="showScreen('home')">← Back</button>
+  </div>
+
+  <div class="card">
+    <label>Project Name</label>
+    <input id="projectName" placeholder="My Awesome App" />
+
+    <label>Template</label>
+    <select id="template">
+      <option>Basic HTML</option>
+      <option>PHP</option>
+      <option disabled>More Coming Soon</option>
+    </select>
+
+    <button onclick="createProject()">Create</button>
+  </div>
+</div>
+
+<!-- ================= PROMPT BUILDER ================= -->
+<div id="prompt" class="screen hidden">
+  <div class="header">
+    <h3>Describe Your App</h3>
+  </div>
+
+  <div class="card">
+    <textarea id="promptText" placeholder="Build a modern landing page with login..."></textarea>
+    <button onclick="generateProject()">Create / Send</button>
+  </div>
+</div>
+
+<!-- ================= EDITOR ================= -->
+<div id="editor" class="screen hidden">
+  <div class="header">
+    <h3>Project Editor</h3>
+    <div class="menu" onclick="openIntegrations()">☰</div>
+  </div>
+
+  <div class="card">
+    <strong>Publish Your App / Website</strong>
+    <button onclick="showScreen('publish')">Publish</button>
+  </div>
+
+  <div class="editor">
+    <div class="file-list" id="files"></div>
+    <div class="editor-area">
+      <input placeholder="Search files..." />
+      <textarea id="fileContent"></textarea>
+      <button onclick="addFile()">+ Add File</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PUBLISH ================= -->
+<div id="publish" class="screen hidden">
+  <div class="header">
+    <h3>Convert to Android APK</h3>
+  </div>
+
+  <div class="card">
+    <label>App Name</label><input />
+    <label>Package Name</label><input />
+    <label>Version</label><input />
+
+    <label>Orientation</label>
+    <select><option>Portrait</option><option>Landscape</option></select>
+
+    <button onclick="showScreen('advanced')">Advanced Options</button>
+    <button onclick="buildAPK()">Build APK</button>
+  </div>
+</div>
+
+<!-- ================= ADVANCED OPTIONS ================= -->
+<div id="advanced" class="screen hidden">
+  <div class="header">
+    <h3>Advanced Options</h3>
+  </div>
+
+  <div class="card">
+    <div class="toggle"><span>Fullscreen</span><input type="checkbox"></div>
+    <div class="toggle"><span>Hide Title Bar</span><input type="checkbox"></div>
+    <div class="toggle"><span>Login Page</span><input type="checkbox"></div>
+    <div class="toggle"><span>Camera Access</span><input type="checkbox"></div>
+    <div class="toggle"><span>Microphone Access</span><input type="checkbox"></div>
+
+    <button onclick="showScreen('publish')">Save</button>
+  </div>
+</div>
+
+<!-- ================= FINAL ================= -->
+<div id="final" class="screen hidden">
+  <div class="card center">
+    <h2>Build Complete 🎉</h2>
+    <button>Download APK</button>
+    <button class="secondary">Share</button>
+  </div>
+</div>
+
+<!-- ================= JAVASCRIPT ================= -->
+<script>
+  const screens = ["home","settings","createProject","prompt","editor","publish","advanced","final"];
+  let projects = JSON.parse(localStorage.getItem("projects") || "[]");
+  let currentProject = null;
+  let files = {};
+
+  function showScreen(id) {
+    screens.forEach(s => document.getElementById(s).classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+    if(id === "home") renderProjects();
+  }
+
+  function saveSettings() {
+    localStorage.setItem("settings", JSON.stringify({
+      apiKey: apiKey.value,
+      model: model.value
+    }));
+    alert("Settings saved");
+  }
+
+  function renderProjects() {
+    const list = document.getElementById("projectList");
+    if(projects.length === 0) {
+      list.innerHTML = "No Project Found";
+      return;
+    }
+    list.innerHTML = "";
+    projects.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "list-item";
+      div.textContent = p.name;
+      div.onclick = () => openProject(p);
+      list.appendChild(div);
+    });
+  }
+
+  function createProject() {
+    currentProject = { name: projectName.value, template: template.value };
+    projects.push(currentProject);
+    localStorage.setItem("projects", JSON.stringify(projects));
+    showScreen("prompt");
+  }
+
+  function generateProject() {
+    // Placeholder for OpenRouter AI generation
+    files = {
+      "index.html": "<h1>Hello World</h1>",
+      "style.css": "body{font-family:sans-serif;}",
+      "app.js": "console.log('ready');"
+    };
+    renderFiles();
+    showScreen("editor");
+  }
+
+  function renderFiles() {
+    const container = document.getElementById("files");
+    container.innerHTML = "";
+    Object.keys(files).forEach(name => {
+      const div = document.createElement("div");
+      div.className = "file";
+      div.textContent = name;
+      div.onclick = () => openFile(name);
+      container.appendChild(div);
+    });
+  }
+
+  function openFile(name) {
+    document.getElementById("fileContent").value = files[name];
+  }
+
+  function addFile() {
+    const name = prompt("File name (e.g. new.js)");
+    if(!name) return;
+    files[name] = "";
+    renderFiles();
+  }
+
+  function buildAPK() {
+    setTimeout(() => showScreen("final"), 1500);
+  }
+
+  function openIntegrations() {
+    alert("Firebase & AdMob integration hooks go here.");
+  }
+
+  renderProjects();
+</script>
+
+</body>
+  </html>
